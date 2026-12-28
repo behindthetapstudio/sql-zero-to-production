@@ -10,12 +10,12 @@ change="$1"; backup=/var/opt/mssql/data/LedgerLine-before-$(date +%Y%m%d-%H%M%S)
 trap 'echo; echo "Stopped. The real database was not changed."' ERR
 
 echo "1. Back up the real database"
-sql -Q "BACKUP DATABASE LedgerLine TO DISK = '$backup' WITH CHECKSUM, STATS = 100;" | tail -1
+sql -Q "BACKUP DATABASE LedgerLine TO DISK = '$backup' WITH CHECKSUM, STATS = 100;" </dev/null | tail -1
 
 echo "2. Restore it as a copy: LedgerLine_Staging"
 sql -Q "RESTORE DATABASE LedgerLine_Staging FROM DISK = '$backup' WITH REPLACE, CHECKSUM,
         MOVE 'LedgerLine' TO '/var/opt/mssql/data/LedgerLine_Staging.mdf',
-        MOVE 'LedgerLine_log' TO '/var/opt/mssql/data/LedgerLine_Staging.ldf';" | tail -1
+        MOVE 'LedgerLine_log' TO '/var/opt/mssql/data/LedgerLine_Staging.ldf';" </dev/null | tail -1
 
 echo "3. Try the change on the copy, and run the checks"
 sql -v Database=LedgerLine_Staging < "$change"
