@@ -1,0 +1,18 @@
+# SQL Server for local development. Copy .env.example to .env and set a password first.
+# On Apple Silicon, turn on "Use Rosetta for x86_64/amd64 emulation" in Docker Desktop.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: sql-course
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?copy .env.example to .env and set a password}
+      MSSQL_PID: "Developer"
+    ports:
+      - "127.0.0.1:14335:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+      - ./clinicdesk/sql:/scripts:ro
+volumes:
+  sqldata:

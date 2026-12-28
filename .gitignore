@@ -1,0 +1,5 @@
+# Local password file: never commit it
+.env
+bin/
+obj/
+node_modules/
