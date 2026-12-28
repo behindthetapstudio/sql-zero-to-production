@@ -1,4 +1,4 @@
-name: Database
+name: ClinicDesk
 
 on:
   push:
@@ -9,14 +9,25 @@ permissions:
 
 jobs:
   test:
-    name: Run every script on a real SQL Server
+    name: Database, API and web app
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
       - name: Start SQL Server
         run: |
           echo "MSSQL_SA_PASSWORD=Ci$(openssl rand -hex 12)Aa1" > .env
+          echo "CLINIC_APP_PASSWORD=Ci$(openssl rand -hex 12)Aa1" >> .env
           docker compose up -d
       - name: Run the scripts and the checks
         run: ./clinicdesk/run-all.sh
+      - name: Test the API on the real database
+        run: ./clinicdesk/run-app.sh test
+      - name: Build the web app
+        run: cd clinicdesk/web && npm ci && npm run build
