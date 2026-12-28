@@ -1,0 +1,22 @@
+name: Database
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run every script on a real SQL Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start SQL Server
+        run: |
+          echo "MSSQL_SA_PASSWORD=Ci$(openssl rand -hex 12)Aa1" > .env
+          docker compose up -d
+      - name: Run the scripts and the checks
+        run: ./clinicdesk/run-all.sh
