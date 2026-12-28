@@ -3,5 +3,5 @@
 bin/
 obj/
 node_modules/
-# Built from clinicdesk/web
-clinicdesk/api/wwwroot/
+# Built from each web folder
+*/api/wwwroot/
