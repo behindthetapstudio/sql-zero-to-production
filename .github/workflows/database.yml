@@ -1,4 +1,4 @@
-name: ClinicDesk
+name: Course code
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
   test:
     name: Database, API and web app
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -24,10 +24,26 @@ jobs:
         run: |
           echo "MSSQL_SA_PASSWORD=Ci$(openssl rand -hex 12)Aa1" > .env
           echo "CLINIC_APP_PASSWORD=Ci$(openssl rand -hex 12)Aa1" >> .env
+          echo "LEDGER_APP_PASSWORD=Ci$(openssl rand -hex 12)Aa1" >> .env
+          echo "PARCEL_APP_PASSWORD=Ci$(openssl rand -hex 12)Aa1" >> .env
           docker compose up -d
-      - name: Run the scripts and the checks
+      - name: ClinicDesk scripts and checks
         run: ./clinicdesk/run-all.sh
-      - name: Test the API on the real database
+      - name: ClinicDesk API tests
         run: ./clinicdesk/run-app.sh test
-      - name: Build the web app
+      - name: ClinicDesk web app
         run: cd clinicdesk/web && npm ci && npm run build
+      - name: LedgerLine scripts and checks
+        run: ./ledgerline/run-all.sh
+      - name: LedgerLine API tests
+        run: ./ledgerline/run-app.sh test
+      - name: LedgerLine release, on a copy first
+        run: echo yes | ./ledgerline/release.sh ledgerline/releases/001-add-category.sql
+      - name: LedgerLine web app
+        run: cd ledgerline/web && npm ci && npm run build
+      - name: ParcelTrail, one million parcels
+        run: ./parceltrail/run-all.sh
+      - name: ParcelTrail API tests
+        run: ./parceltrail/run-app.sh test
+      - name: ParcelTrail web app
+        run: cd parceltrail/web && npm ci && npm run build
